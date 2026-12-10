@@ -2,19 +2,9 @@
 
 資料庫系統期末專題（第 23 組）。以課程提供的範本為基礎，使用 Flask + PostgreSQL 實作高鐵訂票系統：車站與車次查詢、區間座位判斷、訂票（含多張票、座位偏好、連號）、訂單查詢與取消，並以交易與列鎖處理併發。`docker compose up` 一個指令即可啟動資料庫、後端與前端。
 
-## Teammate Setup (English)
+## How to open the website
 
-Step-by-step guide to run the project on your own computer. Every member should be able to do this before the demo.
-
-### 1. Install the tools (once)
-
-1. **Git**: <https://git-scm.com/downloads>
-2. **WSL 2** (Windows only): open **PowerShell as Administrator**, run `wsl --install`, then **restart** the computer.
-3. **Docker Desktop**: <https://www.docker.com/products/docker-desktop/>
-   - Windows: pick **AMD64** for Intel/AMD CPUs (ARM64 only for Snapdragon laptops), and choose **WSL 2** (not Docker VMM) during setup.
-   - Open Docker Desktop and wait until the bottom-left corner says **Engine running**.
-
-### 2. Download and start the project
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running, "Engine running"). On Windows, run `wsl --install` once first and restart.
 
 ```bash
 git clone https://github.com/sohanksome/DB
@@ -23,61 +13,9 @@ cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .en
 docker compose up -d --build
 ```
 
-The first start downloads images and takes a few minutes. Then open:
+Then open **<http://localhost:8080>** (first start takes a few minutes; if you see *502 Bad Gateway*, wait a few seconds and reload).
 
-| What | URL |
-| --- | --- |
-| Website | <http://localhost:8080> |
-| Backend API (example) | <http://localhost:8000/stations> |
-
-If the website shows **502 Bad Gateway**, the backend is still starting; wait a few seconds and reload.
-
-### 3. Use the website
-
-1. Choose a user in **Current User** (top right).
-2. **Train Search**: date between 2026-12-01 and 2027-01-31, departure and arrival stations → **Search Trains**.
-3. **Book This Train** → number of tickets, `window`/`aisle` (1 ticket) or **Adjacent Seats** (2–5 tickets) → **Confirm Booking**.
-4. **Booking Overview** → **Search Bookings** lists all your bookings (including cancelled ones).
-5. Open a booking → **Cancel Booking** releases its seats.
-
-The **Load Example…** buttons only show fake template data; ignore them.
-
-### 4. Stop, reset, after code changes
-
-| Command (run in the project folder) | Effect |
-| --- | --- |
-| `docker compose down` | Stop; bookings are kept |
-| `docker compose down -v` | Stop and **delete all bookings**; next start re-imports `data/*.csv` |
-| `docker compose up -d --build` | Start again (also after changing backend/frontend code) |
-| `docker compose down -v && docker compose up -d --build` | Needed after changing `schema/schema.sql`, `db_init.py` or the CSVs |
-| `docker compose logs -f backend` | Watch backend logs / Python errors |
-
-### 5. Run the official public tests
-
-Use a WSL (Ubuntu) or macOS/Linux terminal, with the project **stopped** (`docker compose down -v`) so ports 8000/8080 are free:
-
-```bash
-git clone -c core.autocrlf=false https://github.com/jason-lin-91/mini-thsr-public-tests
-cd mini-thsr-public-tests
-cp /path/to/DB_Final_Group23.zip .    # the submission zip; from WSL, C:\ is /mnt/c/
-bash grade_team.sh DB_Final_Group23.zip
-```
-
-Expected result: `總分 10/10`. `-c core.autocrlf=false` matters on Windows: otherwise the test scripts get Windows line endings and fail inside the Linux test container.
-
-### 6. Open the website on someone else's computer (same Wi-Fi)
-
-While the project runs on computer A, others on the same network can open `http://<A's local IP>:8080` (find it with `ipconfig` → IPv4 Address). If it does not load, Windows Firewall on A is blocking port 8080. Everyone then shares A's database.
-
-### Troubleshooting
-
-| Problem | Fix |
-| --- | --- |
-| `docker` is not recognized | Open Docker Desktop and wait for **Engine running**; open a new terminal |
-| Docker installer: "Unknown publisher" (SmartScreen) | The download is corrupted; delete it and download again. Do not click "Run anyway" |
-| WSL: "virtualization is not enabled" | Restart after `wsl --install`; if it persists, enable Intel VT-x / AMD SVM in BIOS |
-| `port is already allocated` | Something else uses 8000/8080/5432: `docker ps`, then `docker compose down` in the other project |
-| Changes to schema/CSV have no effect | The database is only initialised once: `docker compose down -v` then start again |
+Stop with `docker compose down` (add `-v` to also delete all bookings).
 
 ## 專案內容
 
